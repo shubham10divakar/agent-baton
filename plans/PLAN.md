@@ -40,3 +40,10 @@
 
 ## Defaults chosen
 - Both modes supported (repeat and list); per-project queue; Python stdlib.
+
+## Next steps (as of 2026-12-20)
+- Live test: `pip install -e .`, then `baton install` (adds the Stop hook to Claude Code settings; choose the scope first), then queue 3 small tasks and watch them run.
+- In that test, confirm Claude treats hook-fed messages like typed ones, and that the `background_tasks` check doesn't hold off when it shouldn't.
+- README: add a one-line description for Harvest Home (the site gives none).
+- README: check that every listed game was really made with agent-baton.
+- Roadmap: bind a queue to one `session_id`, `--if-success`, headless mode.
