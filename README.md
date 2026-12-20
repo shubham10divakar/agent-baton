@@ -2,6 +2,16 @@
 
 Queue messages for the Claude Code CLI and have them fed in one by one, each time Claude finishes a task. Works inside your normal interactive `claude` session.
 
+## Built with agent-baton
+
+The games on [subhamdivakar.com](https://subhamdivakar.com/games) were made using agent-baton:
+
+- **[Universe 3D](https://subhamdivakar.com/universe3d/)**: fly from the Sun to the galaxies, replay real space missions, and play eight space games, in your browser. ([About](https://subhamdivakar.com/universe3d/info))
+- **[Citation Rush](https://subhamdivakar.com/games)**: catch falling papers, dodge the bugs, and collect citations.
+- **[Dino Runner](https://subhamdivakar.com/games)**: an endless runner; press Space to jump.
+- **[Lost Bird](https://play.google.com/store/apps/details?id=com.lostbird.app)**: an Android arcade game with a global leaderboard.
+- **[Harvest Home](https://play.google.com/store/apps/details?id=com.subham.harvesthome)**: an Android game.
+
 ## How it works
 
 `baton` stores a queue per project folder in `~/.agent-baton/queues/`. A Claude Code **Stop hook** runs each time Claude is about to stop. If the queue has a message, the hook returns `{"decision": "block", "reason": "<message>"}`, so Claude keeps working on that message. If the queue is empty or paused, Claude stops normally.
