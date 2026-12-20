@@ -7,31 +7,36 @@
 - A Stop hook runs whenever Claude is about to stop.
 - If the queue has a message, the hook returns `{"decision":"block","reason":"<msg>"}` so Claude continues with it.
 - If the queue is empty or paused, the hook exits 0 and Claude stops normally.
+- Stop does not fire on user interrupt (Esc/Ctrl+C), so Esc is a natural brake.
 - Alternatives considered: headless loop (`claude -p --continue`), Agent SDK driver. Kept as possible later modes.
 
+## Tech stack
+- Python 3.9+, standard library only (argparse, json, hashlib, pathlib, os).
+- Atomic writes (temp file + os.replace); cross-platform lock file (O_CREAT|O_EXCL, stale-lock cleanup).
+- Packaging: pyproject.toml; console scripts `baton`, `bt`, `baton-hook`; install via pipx or `pip install -e .`.
+- Tests: pytest (dev only).
+
 ## Layout
-- `agent_baton/queue.py`: store, file locking, pop next.
+- `agent_baton/store.py`: queue store, locking, pop next, log.
 - `agent_baton/cli.py`: `baton` command used from a second terminal.
 - `agent_baton/hook.py`: Stop hook entry point.
-- `install.py`: registers the hook in `.claude/settings.json` (project or user scope).
+- `agent_baton/install.py`: `baton install/uninstall` edits settings.json (user default, or project/local).
 
 ## CLI (`baton`, short alias `bt`)
-- `baton add "msg"`, `baton add -n 5 "continue"`, `baton add -f tasks.txt`.
-- `baton list`, `baton clear`, `baton pause`, `baton resume`.
+- `baton add "msg"`, `baton add -n 5 "continue"`, `baton add -f tasks.txt`, `--front`.
+- `baton list`, `remove`, `clear`, `pause`, `resume`, `status`, `limit N`, `log`.
 
 ## Queue storage
-- One queue per project at `~/.agent-baton/<hash-of-cwd>.json`.
-- Optional binding to a specific `session_id`.
+- One queue per project at `~/.agent-baton/queues/<hash-of-cwd>.json`; log at `~/.agent-baton/log.jsonl`.
+- Later: optional binding to a specific `session_id`.
 
 ## Safety
-- Max chained messages per run (no infinite loops).
+- Max consecutive auto-fed messages (default 100), then auto-pause.
 - Pause flag, checked on every stop.
-- File lock so `baton add` and the hook never corrupt the queue.
+- Don't feed while Claude reports background tasks still running.
 - Any hook error results in a normal stop.
-- Append-only log of what was sent and when.
-- Later: `--if-success` to skip the next message when the last turn looks failed.
+- Claude Code caps 8 consecutive stop-hook continuations without a tool call; raise via `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` if needed.
+- Later: `--if-success` using `last_assistant_message`.
 
-## Open decisions
-- Default mode: repeat one message vs. list of different messages.
-- Scope: per-project (default) vs. global queue.
-- Language: Python stdlib only (default) vs. Node.
+## Defaults chosen
+- Both modes supported (repeat and list); per-project queue; Python stdlib.

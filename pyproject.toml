@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-baton"
+version = "0.1.0"
+description = "Queue messages for Claude Code and feed them in one by one as each task completes."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+baton = "agent_baton.cli:main"
+bt = "agent_baton.cli:main"
+baton-hook = "agent_baton.hook:main"
+
+[tool.setuptools]
+packages = ["agent_baton"]
